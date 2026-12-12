@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從前台服務到後台管理——UI/UX 系統設計實戰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* ===== 投影片共用樣式 ===== */
+:root{--ink:#0F172A;--muted:#475569;--paper:#F8FAFC;--card:#FDFDFE;--blue:#2563EB;--blue-d:#1E40AF;--navy:#1E3A8A;--sky:#DBEAFE;--sky-2:#EFF6FF;--amber-bg:#FEF3C7;--amber:#92400E;--amber-line:#D97706;--green-bg:#DCFCE7;--green:#166534;--red-bg:#FEE2E2;--red:#991B1B;--gray-bg:#F1F5F9;--gray:#334155;}
+body{font-family:'Noto Sans TC',Arial,sans-serif;color:var(--ink);}
+section{background:var(--paper);padding:128px;display:flex;flex-direction:column;gap:40px;box-sizing:border-box;}
+h1,h2,h3{font-family:'Space Grotesk','Noto Sans TC',Arial,sans-serif;font-weight:700;margin:0;color:var(--ink);}
+h2{font-size:60px;line-height:1.2;}
+h3{font-size:36px;line-height:1.3;}
+p{font-size:30px;line-height:1.55;margin:0;}
+.head{display:flex;flex-direction:column;gap:16px;}
+.eyebrow{font-family:'Space Grotesk','Noto Sans TC',Arial,sans-serif;font-size:24px;font-weight:600;letter-spacing:2px;line-height:1.4;color:var(--blue);}
+.lead{font-size:32px;line-height:1.6;color:var(--muted);}
+.small{font-size:24px;line-height:1.5;color:var(--muted);}
+.fill{flex:1;}
+.row{display:flex;gap:32px;}
+.col{display:flex;flex-direction:column;gap:24px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:24px;}
+.card{background:var(--card);border:2px solid #E2E8F0;border-radius:16px;padding:36px 40px;display:flex;flex-direction:column;gap:14px;flex:1;box-sizing:border-box;}
+.card.blue{background:var(--sky-2);border-color:#BFDBFE;}
+.card.amber{background:var(--amber-bg);border-color:#FCD34D;}
+.ct{font-size:36px;line-height:1.3;}
+.cb{font-size:28px;line-height:1.55;color:var(--muted);}
+.card.amber .cb{color:var(--amber);}
+.kicker{font-family:'Space Grotesk','Noto Sans TC',Arial,sans-serif;font-size:24px;font-weight:700;letter-spacing:1px;line-height:1.4;color:var(--blue);}
+.num{font-family:'Space Grotesk','Noto Sans TC',Arial,sans-serif;font-size:72px;font-weight:700;line-height:1;color:var(--blue);}
+.pill{font-size:24px;font-weight:600;line-height:1.4;padding:6px 18px;border-radius:999px;background:var(--sky);color:var(--blue-d);align-self:flex-start;}
+.pill.warn{background:var(--amber-bg);color:var(--amber);}
+.pill.ok{background:var(--green-bg);color:var(--green);}
+.pill.no{background:var(--red-bg);color:var(--red);}
+.pill.gray{background:var(--gray-bg);color:var(--gray);}
+.callout{background:var(--amber-bg);border-left:8px solid var(--amber-line);border-radius:12px;padding:28px 36px;font-size:30px;line-height:1.55;color:var(--amber);}
+.callout.info{background:var(--sky-2);border-left-color:var(--blue);color:var(--blue-d);}
+.callout.ok{background:var(--green-bg);border-left-color:#16A34A;color:var(--green);}
+.tbl{width:100%;font-size:28px;color:var(--ink);}
+.tbl.sm{font-size:24px;}
+tr.th{background:#E2E8F0;}
+.flow{display:flex;align-items:center;gap:20px;}
+.node{background:var(--card);border:3px solid var(--blue);border-radius:16px;padding:22px 30px;font-size:30px;font-weight:700;line-height:1.4;text-align:center;}
+.node.soft{border-color:#CBD5E1;font-weight:500;}
+.node.q{border-color:var(--amber-line);background:var(--amber-bg);color:var(--amber);}
+.node.ok{border-color:#16A34A;background:var(--green-bg);color:var(--green);}
+.arr{width:56px;height:28px;background:#94A3B8;flex:none;}
+.arrlab{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.lab{font-size:24px;line-height:1.4;color:var(--muted);text-align:center;}
+.cover{background:var(--navy);justify-content:center;gap:32px;}
+.cover .eyebrow{color:#93C5FD;}
+.cover-t{font-size:120px;line-height:1.15;color:#F8FAFC;}
+.cover-s{font-family:'Space Grotesk','Noto Sans TC',Arial,sans-serif;font-size:56px;font-weight:500;line-height:1.3;color:#BFDBFE;}
+.cover-m{font-size:28px;color:#C7D2FE;}
+.stmt{background:var(--navy);justify-content:center;gap:40px;}
+.stmt h1{font-size:88px;line-height:1.3;color:#F8FAFC;}
+.stmt .eyebrow{color:#93C5FD;}
+.stmt .lead{color:#C7D2FE;}
+.divider{background:var(--sky);justify-content:center;gap:24px;}
+.divider .eyebrow{color:var(--blue-d);}
+.divider h1{font-size:88px;line-height:1.25;}
+.bigno{font-family:'Space Grotesk','Noto Sans TC',Arial,sans-serif;font-size:180px;font-weight:700;line-height:1;color:var(--blue);}
+.mock{background:var(--card);border:2px solid #E2E8F0;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:20px;box-shadow:0 8px 24px rgba(15,23,42,.10);box-sizing:border-box;}
+.mockbar{display:flex;gap:16px;align-items:center;}
+.mt{font-size:28px;font-weight:700;line-height:1.4;}
+.field{background:var(--card);border:2px solid #64748B;border-radius:8px;padding:8px 16px;font-size:24px;line-height:1.5;color:var(--muted);flex:1;}
+.btn{background:var(--blue);color:#FDFDFE;border-radius:8px;padding:10px 24px;font-size:24px;font-weight:600;line-height:1.5;}
+.btn.sec{background:var(--card);color:var(--ink);border:2px solid #64748B;}
+.btn.danger{background:#B91C1C;}
+.btn.dis{background:#E2E8F0;color:#475569;}
+.ann{display:flex;gap:16px;align-items:flex-start;}
+.dot{width:40px;height:40px;border-radius:999px;background:var(--blue);color:#FDFDFE;font-size:24px;font-weight:700;line-height:40px;text-align:center;flex:none;}
+.annt{font-size:28px;line-height:1.5;color:var(--ink);}
+.barrow{display:flex;align-items:center;gap:24px;}
+.barlab{width:260px;font-size:30px;flex:none;}
+.bar{height:44px;background:var(--blue);border-radius:8px;}
+.bar.hi{background:#D97706;}
+.barval{font-family:'Space Grotesk','Noto Sans TC',Arial,sans-serif;font-size:30px;font-weight:700;}
+.fragment{opacity:0;transition:opacity .4s ease;}
+.fragment.visible{opacity:1;}
+
+.card.sf{padding:16px 20px;gap:4px}.card.sf .cb{font-size:26px}.card.sf .shot{width:100%;height:170px;object-fit:cover;object-position:top;margin-bottom:8px}
+.shot{border:1px solid #E2E8F0;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.10);background:#FFFFFF;object-fit:contain;display:block;box-sizing:border-box}
+.sku-btn{font:600 24px/1.4 'Noto Sans TC',sans-serif;color:#1E40AF;background:#EFF6FF;border:2px solid #93C5FD;border-radius:999px;padding:8px 24px;cursor:pointer;align-self:flex-start;flex:none}
+.sku-btn:hover{background:#DBEAFE}
+dialog.pop{width:min(880px,90vw);border:none;border-radius:16px;padding:36px 40px;color:#0F172A;font-family:'Noto Sans TC',sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.16)}
+dialog.sf-pop{width:fit-content;max-width:94vw;padding:12px;outline:none}dialog.sf-pop img{display:block;max-width:90vw;max-height:88vh;width:auto;height:auto;border-radius:8px}.card.sf .shot{cursor:zoom-in}
+dialog.pop::backdrop{background:rgba(15,23,42,.55)}
+.pop-eyebrow{margin:0 0 4px;font-size:14px;font-weight:600;letter-spacing:1px;color:#2563EB}
+.pop-title{margin:0 0 16px;font-size:28px}
+.pop-text{margin:0 0 20px;font-size:18px;line-height:1.7;color:#334155}
+.pop-table{width:100%;border-collapse:collapse;font-size:17px}
+.pop-table th,.pop-table td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2E8F0}
+.pop-table th{background:#F1F5F9}
+.pop-close{margin-top:24px;font:600 16px 'Noto Sans TC',sans-serif;padding:10px 20px;border-radius:8px;border:none;background:#2563EB;color:#fff;cursor:pointer}
+/* ===== 播放器 ===== */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0B1220;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:none}
+#stage>section.active{display:flex}
+#stage>section aside{display:none}
+svg.arr{background:none;height:28px}
+table.tbl{border-collapse:collapse}
+table.tbl th,table.tbl td{padding:.35em .6em;text-align:left;border-bottom:1px solid #E2E8F0;vertical-align:top}
+table.tbl th{font-weight:700}
+#hud{position:fixed;right:20px;bottom:14px;font:14px/1 'Noto Sans TC',sans-serif;color:#94A3B8;opacity:.7;user-select:none}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(15,23,42,.94);color:#E2E8F0;font:18px/1.7 'Noto Sans TC',sans-serif;padding:20px 32px;display:none;white-space:pre-wrap}
+body.show-notes #notes{display:block}
+@media print{#hud,#notes{display:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="cover" lang="zh-Hant">
+<p class="eyebrow">FROM STOREFRONT TO BACKOFFICE · UI/UX DESIGN WORKSHOP</p>
+<h1 class="cover-t">從前台服務到後台管理</h1>
+<p class="cover-s">UI/UX 系統設計實戰</p>
+<p class="cover-m">三小時實作工作坊｜案例：DAILY WEAR 服飾電商｜工具：Figma</p>
+<aside>開場前準備：確認學員已開啟 Figma 學員版檔案（00 Course Guide）。講者自我介紹：[講者姓名、背景]。說明今天三小時的節奏：講師示範商品管理，學員實作訂單管理，三段示範各接一段實作。</aside>
+</section>
+<section id="o1" class="stmt" lang="zh-Hant">
+<p class="eyebrow">開場｜00–10 分鐘｜AI 與設計的趨勢</p>
+<h1>當 AI 能夠生成介面，<br>設計師還需要做什麼？</h1>
+<aside>時間：約 1 分鐘。請 2–3 位學員簡短回答，不評論對錯，只把關鍵字記在白板上（例如：判斷、需求、流程）。接著進入下一頁。</aside>
+</section>
+<section id="t1" lang="zh-Hant">
+<div class="head"><p class="eyebrow">AI 與設計的趨勢｜1 / 3</p><h2>從畫出介面，轉向定義規則與語意</h2></div>
+<div class="g2 fill">
+<div class="card"><p class="kicker">變化</p><p class="cb">AI 幾秒內就能產生多種版面，單純的視覺執行越來越容易被取代。</p></div>
+<div class="card blue"><p class="kicker">設計師要做的事</p><p class="cb">往上游處理資訊架構、業務邏輯與資料關聯，說清楚：</p><p class="cb">・這個功能在什麼情境下使用？<br>・要符合什麼條件？<br>・要提供誰什麼資訊與權限？</p></div>
+</div>
+<aside>時間：約 1.5 分鐘。原文提到的「資料關聯」涉及本體論（ontology），今天不展開，只用資料定義表練習。這三個問題就是今天操作規則表在回答的事。</aside>
+</section>
+<section id="o3" lang="zh-Hant">
+<div class="head"><p class="eyebrow">三個層次</p><h2>Pixels → Components → Meaning</h2></div>
+<div class="flow fill">
+<div class="card"><p class="kicker">PIXELS</p><h3 class="ct">外觀</h3><p class="cb">顏色、字級、間距、圖示</p></div>
+<svg class="arr" viewBox="0 0 56 28" aria-hidden="true"><path d="M0 9h34V0l22 14-22 14v-9H0z" fill="#94A3B8"/></svg>
+<div class="card"><p class="kicker">COMPONENTS</p><h3 class="ct">元件</h3><p class="cb">按鈕、表格、表單、狀態標籤</p></div>
+<svg class="arr" viewBox="0 0 56 28" aria-hidden="true"><path d="M0 9h34V0l22 14-22 14v-9H0z" fill="#94A3B8"/></svg>
+<div class="card blue"><p class="kicker">MEANING</p><h3 class="ct">意義與行為</h3><p class="cb">這個操作代表什麼？何時可用？做完會改變什麼？</p></div>
+</div>
+<aside>時間：約 1.5 分鐘。AI 可以處理前兩層；第三層要理解企業的資料、流程與規則，是今天練習的內容。只作導入，不延伸 AI 技術理論。</aside>
+</section>
+<section id="t2" lang="zh-Hant">
+<div class="head"><p class="eyebrow">AI 與設計的趨勢｜2 / 3</p><h2>設計的對象，多了 AI Agent</h2></div>
+<div class="g2 fill">
+<div class="card"><p class="kicker">變化</p><p class="cb">產品可能沒有固定畫面（No-UI），或依情境動態產生介面。</p></div>
+<div class="card blue"><p class="kicker">設計師要做的事</p><p class="cb">除了人怎麼看畫面，也要考慮機器怎麼理解產品。資料結構、API 語意、狀態邏輯要清楚，AI Agent 才能正確代為操作，不會誤判。</p></div>
+</div>
+<p class="callout info">例：訂單的付款與出貨是兩個狀態。混在同一個欄位時，人還能從畫面推敲，Agent 很容易判斷錯。</p>
+<aside>時間：約 1.5 分鐘。AX（Agent Experience）只介紹名詞，今天不教 Agent 設計。例子會在第二階段「訂單有三個獨立的狀態」再出現。</aside>
+</section>
+<section id="t3" lang="zh-Hant">
+<div class="head"><p class="eyebrow">AI 與設計的趨勢｜3 / 3</p><h2>定義問題與把關，仍然是設計師的工作</h2></div>
+<div class="g2 fill">
+<div class="card"><p class="kicker">過去的問題</p><p class="cb">過去十年，設計圈太重視工具（例如 Figma）與交付速度，忽略了批判思考與定義真正的問題。</p></div>
+<div class="card blue"><p class="kicker">AI 時代的價值</p><p class="cb">工具門檻降低後，設計師的價值在於理解使用者需求與商業本質，並把關隱私、無障礙、演算法偏見與法規。</p></div>
+</div>
+<p class="lead">今天用一個電商後台案例，練習從前台服務推導資料、流程與規則。</p>
+<aside>時間：約 1.5 分鐘。最後一句帶到案例介紹。權限與合規在課末企業延伸（CR-001）會再討論。</aside>
+</section>
+<section id="d2" lang="zh-Hant">
+<div class="head"><p class="eyebrow">開場｜課程案例</p><h2>DAILY WEAR 是一家自營網站的服飾品牌</h2></div>
+<div class="row fill">
+<div class="card blue" style="flex:3"><p class="kicker">營運模式</p>
+<p class="cb">B2C 自營網站</p><p class="cb">單一倉庫</p><p class="cb">每個 SKU 獨立管理庫存</p><p class="cb">信用卡付款、宅配出貨</p></div>
+<div class="card" style="flex:2"><p class="kicker">課後延伸思考</p>
+<p class="cb">有多個倉庫時，庫存要怎麼管理？</p><p class="cb">支援多種幣別時，價格與金額要怎麼記錄？</p><p class="cb">在第三方平台販售時，訂單要怎麼整合？</p><p class="cb">有複雜促銷時，成交價格要怎麼計算？</p></div>
+</div>
+<p class="small">DAILY WEAR 為課程虛構品牌。</p>
+<aside>時間：約 1.5 分鐘。開場先介紹整堂課使用的案例，後面的示範與練習都用這家公司。案例範圍刻意縮小，讓三小時內能從需求做到介面。右邊四個問題留給學員課後延伸思考，課堂上不展開。</aside>
+</section>
+<section id="d3" lang="zh-Hant">
+<div class="head"><p class="eyebrow">營運目標與角色</p><h2>DAILY WEAR 的五個營運目標</h2></div>
+<div class="g3">
+<div class="card"><p class="kicker">目標 1</p><p class="cb">降低商品維護錯誤</p></div>
+<div class="card"><p class="kicker">目標 2</p><p class="cb">確保庫存準確</p></div>
+<div class="card"><p class="kicker">目標 3</p><p class="cb">提高出貨效率</p></div>
+<div class="card"><p class="kicker">目標 4</p><p class="cb">避免未付款出貨</p></div>
+<div class="card"><p class="kicker">目標 5</p><p class="cb">保持前後台資訊一致</p></div>
+</div>
+<div class="row"><p class="pill gray">消費者</p><p class="pill">商品管理員</p><p class="pill">訂單管理員</p><p class="pill">營運主管</p></div>
+<aside>時間：約 1 分鐘。這五個目標是之後檢查設計的依據，每個功能都要能對應到其中一項。四個角色中，消費者在前台；其餘三個在後台。營運主管在課末企業延伸才會出現審核任務。</aside>
+</section>
+<section id="case" lang="zh-Hant">
+<div class="head"><p class="eyebrow">開場｜課程案例</p><h2>一位消費者在 DAILY WEAR 買了兩件 T-shirt</h2></div>
+<div class="g3 fill">
+<div class="card sf"><img class="shot" src="assets/figma/sf-01.png" alt="SF-01 前台畫面"><p class="kicker">SF-01 商品列表</p><p class="cb">瀏覽商品，找到 Everyday T-shirt</p></div>
+<div class="card sf"><img class="shot" src="assets/figma/sf-02.png" alt="SF-02 前台畫面"><p class="kicker">SF-02 商品詳情</p><p class="cb">選白色、M 號，數量 2 件</p></div>
+<div class="card sf"><img class="shot" src="assets/figma/sf-03.png" alt="SF-03 前台畫面"><p class="kicker">SF-03 購物車</p><p class="cb">小計 NT$1,380＋運費 80＝NT$1,460</p></div>
+<div class="card sf"><img class="shot" src="assets/figma/sf-04.png" alt="SF-04 前台畫面"><p class="kicker">SF-04 結帳</p><p class="cb">填寫收件資料，用信用卡付款</p></div>
+<div class="card sf"><img class="shot" src="assets/figma/sf-05.png" alt="SF-05 前台畫面"><p class="kicker">SF-05 訂單成立</p><p class="cb">取得訂單編號 ORD-0001</p></div>
+<div class="card sf"><img class="shot" src="assets/figma/sf-06.png" alt="SF-06 前台畫面"><p class="kicker">SF-06 會員訂單詳情</p><p class="cb">查詢付款與配送進度</p></div>
+</div>
+<p class="lead">ORD-0001 成立後，後台要有人確認付款、安排出貨。</p>
+<aside>時間：約 2 分鐘。用 Figma「02 Storefront」頁的六個前台畫面（縮圖即該頁截圖），依序走一次購物流程。SF-01、SF-02 是講師示範商品管理用的畫面；SF-03 到 SF-06 是學員做訂單練習用的畫面。ORD-0001 是整堂課共用的訂單：Everyday T-shirt 白色 M ×2，單價 NT$690。</aside>
+</section>
+<section id="o6" lang="zh-Hant">
+<div class="head"><p class="eyebrow">前台與後台</p><h2>消費者在前台完成購物，企業在後台需要做什麼？</h2></div>
+<div class="g2 fill">
+<div class="col"><p class="pill gray">前台｜消費者</p>
+<p class="node soft">瀏覽商品、選擇規格</p><p class="node soft">加入購物車、結帳付款</p><p class="node soft">查詢訂單與配送進度</p></div>
+<div class="col fragment"><p class="pill">後台｜企業</p>
+<p class="node">維護商品、規格、價格、庫存</p><p class="node">確認付款、安排出貨</p><p class="node">更新狀態、處理取消與退款</p></div>
+</div>
+<aside>時間：約 1.5 分鐘。先只顯示左欄，請學員說出右欄，再顯示答案。前台的每項服務，都需要有人在後台維護資料、執行操作。</aside>
+</section>
+<section id="o5" lang="zh-Hant">
+<div class="head"><p class="eyebrow">介面背後</p><h2>介面背後，是資料、流程與商業規則</h2></div>
+<div class="g3 fill">
+<div class="card"><p class="kicker">DATA</p><h3 class="ct">資料</h3><p class="cb">訂單有哪些欄位？<br>成交價從哪裡來？<br>哪些欄位不能改？</p></div>
+<div class="card"><p class="kicker">WORKFLOW</p><h3 class="ct">流程</h3><p class="cb">訂單從成立到完成，<br>會經過哪些狀態？</p></div>
+<div class="card"><p class="kicker">RULES</p><h3 class="ct">規則</h3><p class="cb">什麼條件下可以出貨？<br>什麼情況不能取消？</p></div>
+</div>
+<p class="lead">畫面上的欄位、狀態和按鈕，都來自這三件事。</p>
+<aside>時間：約 1 分鐘。以 ORD-0001 為例：能不能出貨由規則決定；畫面上顯示的付款狀態來自資料；出貨後狀態怎麼改變由流程決定。</aside>
+</section>
+<section id="o7" lang="zh-Hant">
+<div class="head"><p class="eyebrow">今天的方法</p><h2>今天，我們從前台服務開始設計後台</h2></div>
+<div class="g3 fill">
+<div class="card"><p class="kicker">01 服務分析</p><p class="cb">前台提供什麼服務？<br>產出：前後台需求對照</p></div>
+<div class="card"><p class="kicker">02 角色與任務</p><p class="cb">誰要管理？做什麼？<br>產出：角色與任務</p></div>
+<div class="card"><p class="kicker">03 資料分析</p><p class="cb">需要哪些資料？如何關聯？<br>產出：資料定義表</p></div>
+<div class="card"><p class="kicker">04 流程與規則</p><p class="cb">何時能操作？有哪些例外？<br>產出：流程、狀態、規則</p></div>
+<div class="card"><p class="kicker">05 資訊架構</p><p class="cb">需要哪些功能與頁面？<br>產出：功能架構</p></div>
+<div class="card"><p class="kicker">06 介面設計與驗證</p><p class="cb">如何完成任務並確認正確？<br>產出：Figma 介面與檢查結果</p></div>
+</div>
+<p class="lead">講師示範商品管理，學員實作訂單管理。</p>
+<aside>時間：約 1.5 分鐘。說明三階段節奏：01–03 示範後做 EX01；04–05 示範後做 EX02；06 示範後做 EX03，最後互相檢查與企業延伸。六步驟是本課程自訂框架，實務上會反覆迭代。</aside>
+</section>
+<section id="d1" class="divider" lang="zh-Hant" data-transition="fade">
+<p class="bigno">01–03</p>
+<p class="eyebrow">第一階段｜10–30 分鐘｜講師示範：商品管理</p>
+<h1>需求、角色與資料</h1>
+<p class="lead">從商品列表與商品詳情兩個前台畫面，推導後台要管什麼。</p>
+<aside>時間：轉場 30 秒。請學員打開 Figma「02 Storefront」的 SF-01 商品列表與 SF-02 商品詳情，跟著示範看畫面。</aside>
+</section>
+<section id="d4" lang="zh-Hant">
+<div class="head"><p class="eyebrow">STEP 01 服務分析｜SF-02 商品詳情</p><h2>前台畫面上的每個資訊，都要有人在後台維護</h2></div>
+<div class="row fill" style="gap:48px">
+<div class="mock" style="width:940px;flex:none;padding:0;gap:0;overflow:hidden;align-self:flex-start">
+<div class="mockbar" style="background:#0F172A;padding:16px 28px;justify-content:space-between"><p class="mt" style="color:#F8FAFC">DAILY WEAR</p><p class="small" style="color:#CBD5E1">商品　購物車　會員</p></div>
+<div class="row" style="padding:32px;gap:32px">
+<div style="width:300px;height:360px;background:#E2E8F0;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none"><p class="small">商品圖片</p></div>
+<div class="col fill" style="gap:20px">
+<div class="ann" style="align-items:center"><p class="dot">1</p><p class="mt" style="font-size:32px">Everyday T-shirt</p></div>
+<div class="ann" style="align-items:center"><p class="dot">2</p><p class="mt">NT$690</p></div>
+<div class="ann" style="align-items:center"><p class="dot">3</p><div class="col" style="gap:10px"><div class="mockbar" style="gap:10px"><p class="small">顏色</p><p class="btn" style="padding:4px 16px">白色</p><p class="btn sec" style="padding:4px 16px">黑色</p></div><div class="mockbar" style="gap:10px"><p class="small">尺寸</p><p class="btn sec" style="padding:4px 16px">S</p><p class="btn" style="padding:4px 16px">M</p></div></div></div>
+<div class="ann" style="align-items:center"><p class="dot">4</p><p class="pill ok">白色 / M：尚有庫存</p></div>
+<div class="ann" style="align-items:center"><p class="dot">5</p><p class="btn">加入購物車</p></div>
+</div>
+</div>
+</div>
+<div class="col fill" style="gap:22px">
+<div class="ann"><p class="dot">1</p><p class="annt">商品名稱、圖片<br><span style="color:#475569">後台：管理商品基本資料</span></p></div>
+<div class="ann"><p class="dot">2</p><p class="annt">價格<br><span style="color:#475569">後台：設定與調整價格</span></p></div>
+<div class="ann"><p class="dot">3</p><p class="annt">顏色、尺寸選項<br><span style="color:#475569">後台：管理規格組合（SKU）</span></p></div>
+<button class="sku-btn" data-dialog="sku-dialog">什麼是 SKU？</button>
+<div class="ann"><p class="dot">4</p><p class="annt">有沒有貨<br><span style="color:#475569">後台：管理每個 SKU 的庫存</span></p></div>
+<div class="ann"><p class="dot">5</p><p class="annt">能不能購買<br><span style="color:#475569">後台：控制上架與下架</span></p></div>
+</div>
+</div>
+<aside>時間：約 3 分鐘。示範方法：逐一指著前台畫面上的資訊問「這是誰放上去的？什麼時候會變？」，對照右側的後台需求。第 3 點可按「什麼是 SKU？」開啟說明：SKU 是可以單獨計算庫存的最小商品單位，倉庫要知道的是「白色 M 還有幾件」。第 5 點：只有已上架（P06）且有庫存（P05）的商品才能加入購物車；已下架的商品在商品列表就不會出現。引導問題：前台提供什麼服務？企業為什麼需要管理它？常見錯誤：只列頁面名稱（商品頁、購物車頁），沒有寫出管理需求。示意畫面為簡化版，正式畫面見 Figma「02 Storefront」SF-02。</aside>
+</section>
+<section id="d5" lang="zh-Hant">
+<div class="head"><p class="eyebrow">STEP 02 角色與任務</p><h2>商品管理員要完成五項工作</h2></div>
+<table class="tbl">
+<tr class="th"><th style="width:30%">任務</th><th>為什麼重要</th></tr>
+<tr><td>建立新商品</td><td>先存成草稿，資料完整後才上架</td></tr>
+<tr><td>設定規格與 SKU</td><td>每個顏色 × 尺寸組合各有庫存</td></tr>
+<tr><td>調整價格</td><td>前台立即使用新價格，歷史訂單不變</td></tr>
+<tr><td>更新庫存</td><td>庫存不足時，前台不可購買</td></tr>
+<tr><td>上架與下架</td><td>決定消費者看不看得到、買不買得到</td></tr>
+</table>
+<aside>時間：約 3 分鐘。引導問題：誰需要管理？要完成什麼工作？任務用「動詞＋對象」描述，不寫頁面名稱。預期學員在 EX01 用同樣方式寫訂單管理員的任務。</aside>
+</section>
+<section id="d6" lang="zh-Hant">
+<div class="head"><p class="eyebrow">STEP 03 資料分析</p><div class="mockbar" style="gap:32px"><h2>一個商品，對應多個 SKU</h2><button class="sku-btn" data-dialog="sku-dialog">什麼是 SKU？</button></div></div>
+<div class="flow fill">
+<div class="card blue" style="flex:none;width:520px"><p class="kicker">商品 P001</p><h3 class="ct">Everyday T-shirt</h3><p class="cb">單價 NT$690</p></div>
+<svg class="arr" viewBox="0 0 56 28" aria-hidden="true"><path d="M0 9h34V0l22 14-22 14v-9H0z" fill="#94A3B8"/></svg>
+<div class="col fill" style="gap:16px">
+<div class="mockbar card" style="flex-direction:row;padding:20px 32px"><p class="mt fill">白色 / S</p><p class="pill gray">庫存 20</p></div>
+<div class="mockbar card blue" style="flex-direction:row;padding:20px 32px"><p class="mt fill">白色 / M｜SKU TS-W-M</p><p class="pill gray">庫存 12</p></div>
+<div class="mockbar card" style="flex-direction:row;padding:20px 32px"><p class="mt fill">黑色 / S</p><p class="pill gray">庫存 15</p></div>
+<div class="mockbar card" style="flex-direction:row;padding:20px 32px"><p class="mt fill">黑色 / M</p><p class="pill gray">庫存 30</p></div>
+</div>
+</div>
+<p class="small">規則 P01–P03：商品有多種顏色及尺寸，每個組合是獨立 SKU，庫存各自管理。庫存為購買前示例。</p>
+<aside>時間：約 3 分鐘。庫存記錄在 SKU 上，不在商品上。若學員把庫存放在商品上，就無法回答「白色 M 還剩幾件」。庫存扣減時點不在本課程範圍。只有 TS-W-M 有既定 SKU 代碼，其他組合的代碼由 Branch B 確認。</aside>
+</section>
+<section id="d7" lang="zh-Hant">
+<div class="head"><p class="eyebrow">STEP 03 資料分析</p><h2>資料定義表：每個欄位要回答三個問題</h2></div>
+<table class="tbl">
+<tr class="th"><th style="width:20%">欄位</th><th style="width:16%">所屬資料</th><th style="width:26%">來源</th><th>可編輯性</th></tr>
+<tr><td>商品編號</td><td>商品</td><td>系統產生</td><td>否</td></tr>
+<tr><td>商品名稱</td><td>商品</td><td>商品管理員輸入</td><td>是</td></tr>
+<tr><td>售價</td><td>商品</td><td>商品管理員輸入</td><td>是，不影響歷史訂單（P08）</td></tr>
+<tr><td>顏色、尺寸</td><td>SKU</td><td>商品管理員設定</td><td>是</td></tr>
+<tr><td>庫存數量</td><td>SKU</td><td>商品管理員更新</td><td>是</td></tr>
+<tr><td>上架狀態</td><td>商品</td><td>上架、下架操作</td><td>只能透過操作變更</td></tr>
+</table>
+<aside>時間：約 3 分鐘。三個問題：屬於哪份資料？從哪裡來？能不能改？最後一列：狀態只能透過上架、下架操作改變，第二階段會說明。必要欄位細節以 Branch B 確認為準。</aside>
+</section>
+<section id="d8" lang="zh-Hant">
+<div class="head"><p class="eyebrow">商品規則</p><h2>八條商品規則，決定後台能做什麼</h2></div>
+<div class="g2" style="gap:20px 48px">
+<div class="mockbar"><p class="pill">P01</p><p class="annt">商品可有多種顏色及尺寸</p></div>
+<div class="mockbar"><p class="pill">P05</p><p class="annt">庫存不足不可購買</p></div>
+<div class="mockbar"><p class="pill">P02</p><p class="annt">每個規格組合具有獨立 SKU</p></div>
+<div class="mockbar"><p class="pill">P06</p><p class="annt">未上架商品不可購買</p></div>
+<div class="mockbar"><p class="pill">P03</p><p class="annt">SKU 庫存獨立管理</p></div>
+<div class="mockbar"><p class="pill">P07</p><p class="annt">有交易紀錄的商品不可直接刪除</p></div>
+<div class="mockbar"><p class="pill">P04</p><p class="annt">必要資料完整才可上架</p></div>
+<div class="mockbar"><p class="pill">P08</p><p class="annt">商品價格變更不影響歷史訂單</p></div>
+</div>
+<aside>時間：約 2 分鐘。不用逐條念，挑 P04、P07、P08 說明：這三條規則會限制按鈕的使用條件，第二階段會用到。所有教材都使用同一組規則 ID。</aside>
+</section>
+<section id="d9" lang="zh-Hant">
+<div class="head"><p class="eyebrow">第一階段小結</p><h2>步驟 01–03 產出三張表</h2></div>
+<div class="g3 fill">
+<div class="card"><p class="kicker">STEP 01</p><h3 class="ct">前後台需求對照</h3><p class="cb">前台服務 → 後台管理需求</p></div>
+<div class="card"><p class="kicker">STEP 02</p><h3 class="ct">角色與任務</h3><p class="cb">誰要管理、要完成什麼</p></div>
+<div class="card"><p class="kicker">STEP 03</p><h3 class="ct">資料定義表</h3><p class="cb">欄位、所屬資料、來源、可編輯性</p></div>
+</div>
+<p class="callout info">EX01：用同樣的方法分析訂單。</p>
+<aside>時間：約 1 分鐘。確認學員理解三張表的用途後進入 EX01。</aside>
+</section>
+<section id="e1" lang="zh-Hant">
+<div class="head"><p class="eyebrow">EX01｜30–50 分鐘｜20 分鐘</p><h2>EX01：分析訂單的需求與資料</h2></div>
+<div class="g2 fill">
+<div class="card"><p class="kicker">輸入</p>
+<p class="cb">企業背景與訂單規則 O01–O09</p>
+<p class="cb">四個前台畫面：SF-03 購物車、SF-04 結帳、SF-05 訂單成立、SF-06 會員訂單詳情</p></div>
+<div class="card blue"><p class="kicker">產出</p>
+<p class="cb">一、前後台需求對照表</p>
+<p class="cb">二、資料定義表</p>
+<p class="cb">位置：Figma「04 Exercise 01」</p></div>
+</div>
+<p class="lead">訂單規則在 Figma「01 Business Requirements」。</p>
+<aside>計時 20 分鐘。巡堂時觀察：是否把訂單、品項、付款、配送分開？是否注意到成交價格要保留購買當時的價格（O03）？時間到前 3 分鐘提醒。</aside>
+</section>
+<section id="e2" lang="zh-Hant">
+<div class="head"><p class="eyebrow">EX01 範本｜Figma「04 Exercise 01」</p><h2>EX01 範本：參考第一列，完成其餘欄位</h2></div>
+<div class="row fill" style="gap:48px">
+<img class="shot" src="assets/figma/ex01-requirements.png" alt="EX01 範本：任務說明、訂單規則索引、前後台需求對照表與資料定義表" style="height:640px;width:802px;flex:none">
+<div class="col fill">
+<div class="card"><h3 class="ct">兩張表</h3><p class="cb">前後台需求對照表、資料定義表</p></div>
+<div class="card"><h3 class="ct">怎麼填</h3><p class="cb">白底列是示例，黃底格要填寫。需要更多列時，複製最後一列。</p></div>
+<p class="callout">檢核：有沒有區分訂單、品項、付款、配送？有沒有保留歷史成交資訊？</p>
+</div>
+</div>
+<aside>Figma 範本：https://www.figma.com/design/m6tWCnVxDhq1PnSHu6KK3M（04 Exercise 01）。【講師用參考方向，勿投影給學員】完成付款 → 確認付款狀態／訂單管理員／確認訂單是否可出貨。查詢配送 → 維護出貨與物流資訊／訂單管理員／出貨並填寫物流公司與單號（O05）。成交價格 → 訂單品項／下單時系統記錄／否（O03、P08）。付款狀態 → 付款／付款結果由系統帶入／不可任意修改。物流單號 → 配送／出貨時由訂單管理員輸入／出貨時填寫。50–55 分鐘階段檢核：請 1–2 組分享，確認四類資料有分開，接著休息 10 分鐘。</aside>
+</section>
+<section id="f1" class="divider" lang="zh-Hant" data-transition="fade">
+<p class="bigno">04–05</p>
+<p class="eyebrow">第二階段｜65–80 分鐘｜講師示範：商品管理</p>
+<h1>流程、規則與資訊架構</h1>
+<p class="lead">什麼時候能操作？有哪些例外？需要哪些功能？</p>
+<aside>時間：轉場 30 秒。休息後回場，快速回顧第一階段的三張表。</aside>
+</section>
+<section id="f2" lang="zh-Hant">
+<div class="head"><p class="eyebrow">STEP 04 流程與規則</p><h2>CRUD 不等於商業操作</h2></div>
+<div class="g2 fill">
+<div class="card"><p class="kicker">資料操作 CRUD</p><h3 class="ct">新增、查詢、修改、刪除</h3><p class="cb">修改資料內容。</p></div>
+<div class="card blue"><p class="kicker">商業操作</p><h3 class="ct">上架、下架</h3><p class="cb">改變商品狀態。需要符合條件，並影響前台能否購買。</p></div>
+</div>
+<p class="callout info">上架前，系統要先檢查必要資料是否完整（P04）。</p>
+<aside>時間：約 2 分鐘。常見錯誤：在商品表單放「狀態」下拉選單，讓人自由切換，這樣會略過 P04 的檢查。上架、下架應設計成獨立按鈕，按下時由系統檢查條件。</aside>
+</section>
+<section id="f3" lang="zh-Hant">
+<div class="head"><p class="eyebrow">STEP 04 流程與規則</p><h2>商品有三個狀態：草稿、已上架、已下架</h2></div>
+<div class="flow fill" style="justify-content:center">
+<p class="node soft">草稿</p>
+<div class="arrlab"><p class="lab">上架<br>必要資料完整</p><svg class="arr" viewBox="0 0 56 28" aria-hidden="true"><path d="M0 9h34V0l22 14-22 14v-9H0z" fill="#94A3B8"/></svg></div>
+<p class="node">已上架</p>
+<div class="arrlab"><p class="lab">下架</p><svg class="arr" viewBox="0 0 56 28" aria-hidden="true"><path d="M0 9h34V0l22 14-22 14v-9H0z" fill="#94A3B8"/></svg></div>
+<p class="node soft">已下架</p>
+</div>
+<p class="callout info">已下架的商品可以重新上架，同樣要先檢查必要資料（P04）。</p>
+<p class="lead">只有「已上架」的商品，消費者才能在前台購買（P06）。</p>
+<aside>時間：約 3 分鐘。在白板或 Figma 上畫出狀態與箭頭，每條箭頭代表一個操作，箭頭上標示條件。問學員：已上架的商品可以回到草稿嗎？（本課程不設計這條路徑。）</aside>
+</section>
+<section id="f4" lang="zh-Hant">
+<div class="head"><p class="eyebrow">STEP 04 操作規則表</p><h2>每個操作都要寫清楚四件事</h2></div>
+<table class="tbl sm">
+<tr class="th"><th style="width:14%">操作</th><th style="width:26%">執行條件</th><th style="width:32%">結果</th><th>不符條件時</th></tr>
+<tr><td>上架</td><td>草稿或已下架，必要資料完整（P04）</td><td>狀態改為已上架，前台可購買</td><td>拒絕，列出缺少的資料</td></tr>
+<tr><td>下架</td><td>目前為已上架</td><td>狀態改為已下架，前台不可購買（P06）</td><td>不提供此操作</td></tr>
+<tr><td>刪除商品</td><td>沒有交易紀錄（P07）</td><td>商品刪除</td><td>拒絕，建議改用下架</td></tr>
+<tr><td>修改價格</td><td>任何狀態</td><td>新價格只用於之後的訂單（P08）</td><td>—</td></tr>
+</table>
+<aside>時間：約 3 分鐘。EX02 使用同樣的四欄格式。最後一欄最常漏掉，它決定介面上的提示訊息。</aside>
+</section>
+<section id="f5" lang="zh-Hant">
+<div class="head"><p class="eyebrow">例外情境</p><h2>商品管理的三個例外情境</h2></div>
+<div class="g3 fill">
+<div class="card amber"><p class="kicker">P07</p><h3 class="ct">有交易紀錄的商品要刪除？</h3><p class="cb">不可直接刪除，改用下架，讓歷史訂單仍可追溯。</p></div>
+<div class="card amber"><p class="kicker">P08・O03</p><h3 class="ct">商品改價了，舊訂單呢？</h3><p class="cb">訂單保留購買當時的成交價格，不跟著變。</p></div>
+<div class="card amber"><p class="kicker">P05</p><h3 class="ct">某個 SKU 賣完了？</h3><p class="cb">前台該規格不可購買，其他規格不受影響。</p></div>
+</div>
+<aside>時間：約 2 分鐘。問學員：「如果沒有 P07，刪掉商品後，訂單詳情頁會顯示什麼？」藉此說明資料關聯與歷史資訊。</aside>
+</section>
+<section id="f6" lang="zh-Hant">
+<div class="head"><p class="eyebrow">STEP 05 資訊架構</p><h2>依任務規劃商品管理功能</h2></div>
+<div class="col fill" style="align-items:center;gap:28px">
+<p class="node">商品管理</p>
+<div class="g4" style="width:100%">
+<div class="card"><p class="kicker">商品列表</p><p class="cb">查詢、篩選狀態、進入詳情</p></div>
+<div class="card"><p class="kicker">新增商品</p><p class="cb">基本資料、圖片、規格組合，存為草稿</p></div>
+<div class="card"><p class="kicker">編輯商品</p><p class="cb">價格、SKU 庫存、儲存</p></div>
+<div class="card blue"><p class="kicker">上架／下架</p><p class="cb">確認、檢查條件、回饋結果</p></div>
+</div>
+</div>
+<aside>時間：約 2 分鐘。每個功能都對回第一階段的任務：建立新商品 → 新增商品；設定 SKU、調價、更新庫存 → 編輯商品；上下架 → 獨立操作。提醒：EX02 不會提供完整 Sitemap，學員要自己從任務推導。</aside>
+</section>
+<section id="f7" lang="zh-Hant">
+<div class="head"><p class="eyebrow">常見錯誤</p><h2>後台設計常見的四個錯誤</h2></div>
+<div class="g2 fill">
+<div class="card"><h3 class="ct">只畫頁面，沒寫條件</h3><p class="cb">沒有說明按鈕在什麼情況下可用。</p></div>
+<div class="card"><h3 class="ct">狀態可以自由切換</h3><p class="cb">用下拉選單改狀態，略過規則檢查。</p></div>
+<div class="card"><h3 class="ct">刪除沒有限制</h3><p class="cb">歷史訂單失去對應的商品資料。</p></div>
+<div class="card"><h3 class="ct">只設計正常流程</h3><p class="cb">操作被拒絕時，沒有說明原因。</p></div>
+</div>
+<aside>時間：約 1 分鐘。這四點也是 EX02、EX03 的自我檢查方向。</aside>
+</section>
+<section id="f8" lang="zh-Hant">
+<div class="head"><p class="eyebrow">從商品到訂單</p><h2>訂單有三個獨立的狀態</h2></div>
+<div class="g3">
+<div class="card"><p class="kicker">訂單</p><p class="cb">處理中／已完成／已取消</p></div>
+<div class="card"><p class="kicker">付款</p><p class="cb">未付款／已付款／待退款／已退款</p></div>
+<div class="card"><p class="kicker">出貨</p><p class="cb">未出貨／已出貨</p></div>
+</div>
+<table class="tbl">
+<tr class="th"><th>訂單</th><th>訂單狀態</th><th>付款</th><th>出貨</th><th style="text-align:right">金額 NT$</th></tr>
+<tr><td>ORD-0001</td><td>處理中</td><td>已付款</td><td>未出貨</td><td style="text-align:right">1,460</td></tr>
+<tr><td>ORD-0002</td><td>處理中</td><td>未付款</td><td>未出貨</td><td style="text-align:right">770</td></tr>
+<tr><td>ORD-0003</td><td>處理中</td><td>已付款</td><td>已出貨</td><td style="text-align:right">2,150</td></tr>
+</table>
+<aside>時間：約 1 分鐘。三個狀態分開記錄，才能表達「處理中、已付款、未出貨」這類組合。只用一個狀態欄位，就無法同時記錄付款與出貨。退款及退貨今天只討論，不要求完整介面。ORD-0001：Everyday T-shirt 白/M ×2，小計 1,380＋運費 80＝1,460。</aside>
+</section>
+<section id="g1" lang="zh-Hant">
+<div class="head"><p class="eyebrow">EX02｜80–100 分鐘｜20 分鐘</p><h2>EX02：定義訂單流程與資訊架構</h2></div>
+<div class="g2 fill">
+<div class="card"><p class="kicker">輸入</p><p class="cb">EX01 成果</p><p class="cb">訂單規則 O01–O09</p></div>
+<div class="card blue"><p class="kicker">產出</p><p class="cb">一、操作規則表</p><p class="cb">二、訂單流程圖與狀態表</p><p class="cb">三、功能及資訊架構</p><p class="cb">位置：Figma「05 Exercise 02」</p></div>
+</div>
+<aside>計時 20 分鐘。巡堂重點：三種取消情境的條件是否不同？是否用到三個狀態維度？功能架構是否從任務推導，沒有照抄商品管理？不提供完整標準 Sitemap。</aside>
+</section>
+<section id="g2" lang="zh-Hant">
+<div class="head"><p class="eyebrow">EX02 範本｜Figma「05 Exercise 02」</p><h2>EX02 範本：操作規則表與訂單流程</h2></div>
+<div class="row fill" style="gap:48px">
+<div class="col" style="gap:16px;flex:none;width:1180px">
+<img class="shot" src="assets/figma/ex02-rules.png" alt="EX02 範本：操作規則表，第一列確認出貨為示例，三種取消情境待填" style="width:1180px;height:278px;padding:12px 16px">
+<img class="shot" src="assets/figma/ex02-flow.png" alt="EX02 範本：訂單流程起點，查詢訂單、訂單詳情、是否已付款，之後由學員補完" style="width:1180px;height:299px;padding:12px 16px">
+</div>
+<div class="col fill">
+<div class="ann"><p class="dot">1</p><p class="annt">操作規則表<br><span style="color:#475569">「確認出貨」是示例，完成三種取消情境</span></p></div>
+<div class="ann"><p class="dot">2</p><p class="annt">訂單流程<br><span style="color:#475569">從「是否已付款？」接著畫，分成是、否兩條路徑</span></p></div>
+<p class="small">狀態表、功能與資訊架構在 Figma 同一頁下方。流程元件在「08 UI Kit & Components」。</p>
+</div>
+</div>
+<aside>Figma 範本：https://www.figma.com/design/m6tWCnVxDhq1PnSHu6KK3M（05 Exercise 02）。【講師用參考方向，勿投影給學員】取消未付款訂單：處理中、未付款、未出貨 → 訂單改為已取消，不需退款；不符時拒絕並說明。取消已付款訂單：處理中、已付款、未出貨 → 訂單已取消，付款改為待退款，退款成功後為已退款（O06、O07）。已出貨訂單要求取消：不可直接取消，引導退貨流程（O08）。CR-001 不回溯套用。100–105 分鐘階段檢核：請一組說明三種取消的差異，接著休息 10 分鐘。</aside>
+</section>
+<section id="h1" class="divider" lang="zh-Hant" data-transition="fade">
+<p class="bigno">06</p>
+<p class="eyebrow">第三階段｜115–120 分鐘｜講師示範：商品管理</p>
+<h1>介面設計與驗證</h1>
+<p class="lead">展示預先完成的商品管理畫面，說明每個設計決定的依據。</p>
+<aside>時間：本段只有 5 分鐘，不現場從零繪製。直接切到 Figma「03 Instructor Demo」的 ADM-P01～P04，或使用接下來三頁的示意圖。</aside>
+</section>
+<section id="h2" lang="zh-Hant">
+<div class="head"><p class="eyebrow">ADM-P01 商品列表</p><h2>商品列表：查詢、狀態與操作入口</h2></div>
+<div class="row fill">
+<div class="mock" style="width:1000px;flex:none">
+<div class="mockbar"><p class="field">搜尋商品名稱或編號</p><p class="btn sec">狀態：全部</p><p class="btn">新增商品</p></div>
+<table class="tbl sm">
+<tr class="th"><th>編號</th><th>商品名稱</th><th style="text-align:right">價格</th><th>狀態</th><th>操作</th></tr>
+<tr><td>P001</td><td>Everyday T-shirt</td><td style="text-align:right">NT$690</td><td>已上架</td><td>編輯・下架</td></tr>
+<tr><td>[示意]</td><td>[示意商品]</td><td style="text-align:right">NT$[__]</td><td>草稿</td><td>編輯・上架</td></tr>
+<tr><td>[示意]</td><td>[示意商品]</td><td style="text-align:right">NT$[__]</td><td>已下架</td><td>編輯・上架</td></tr>
+</table>
+</div>
+<div class="col fill">
+<div class="ann"><p class="dot">1</p><p class="annt">查詢與篩選放在最上方</p></div>
+<div class="ann"><p class="dot">2</p><p class="annt">狀態用文字標示，不只靠顏色</p></div>
+<div class="ann"><p class="dot">3</p><p class="annt">操作依狀態不同，有交易紀錄不提供刪除（P07）</p></div>
+</div>
+</div>
+<aside>時間：約 1.5 分鐘。[示意] 列為占位，正式畫面以 Branch B 案例資料為準。操作欄的內容隨狀態改變，對應第二階段的操作規則表。</aside>
+</section>
+<section id="h3" lang="zh-Hant">
+<div class="head"><p class="eyebrow">ADM-P03 編輯商品</p><h2>商品表單：規格組合決定 SKU 與庫存</h2></div>
+<div class="row fill">
+<div class="mock" style="width:1000px;flex:none">
+<div class="mockbar"><p class="field">商品名稱：Everyday T-shirt</p><p class="field">售價：690</p></div>
+<p class="small">修改售價只影響之後的訂單，已成立訂單維持原成交價。</p>
+<table class="tbl sm">
+<tr class="th"><th>顏色</th><th>尺寸</th><th>SKU</th><th style="text-align:right">庫存</th></tr>
+<tr><td>白色</td><td>S</td><td>[待定]</td><td style="text-align:right">20</td></tr>
+<tr><td>白色</td><td>M</td><td>TS-W-M</td><td style="text-align:right">12</td></tr>
+<tr><td>黑色</td><td>S</td><td>[待定]</td><td style="text-align:right">15</td></tr>
+<tr><td>黑色</td><td>M</td><td>[待定]</td><td style="text-align:right">30</td></tr>
+</table>
+<div class="mockbar"><p class="btn sec">儲存</p></div>
+</div>
+<div class="col fill">
+<div class="ann"><p class="dot">1</p><p class="annt">每列一個 SKU，庫存各自輸入（P02、P03）</p></div>
+<div class="ann"><p class="dot">2</p><p class="annt">改價提示寫在欄位旁（P08）</p></div>
+<div class="ann"><p class="dot">3</p><p class="annt">「儲存」與「上架」分開，狀態不在表單裡改</p></div>
+</div>
+</div>
+<aside>時間：約 1.5 分鐘。呼應 STEP 03 的商品與 SKU 一對多關係，以及 STEP 04「狀態只能透過操作變更」。SKU 代碼除 TS-W-M 外待 Branch B 確認。</aside>
+</section>
+<section id="h4" lang="zh-Hant">
+<div class="head"><p class="eyebrow">ADM-P04 上架操作</p><h2>上架操作：成功與失敗的回饋</h2></div>
+<div class="g2 fill">
+<div class="mock">
+<p class="pill ok">正常情境</p>
+<p class="mt">確認上架 Everyday T-shirt？</p>
+<p class="small">上架後，消費者即可在前台購買。</p>
+<div class="mockbar" style="justify-content:flex-end"><p class="btn sec">取消</p><p class="btn">確認上架</p></div>
+<p class="callout ok">已上架，前台已可購買。</p>
+</div>
+<div class="mock">
+<p class="pill warn">例外情境</p>
+<p class="mt">無法上架</p>
+<p class="callout">缺少必要資料：[欄位名稱]。請補齊後再上架（P04）。</p>
+<div class="mockbar" style="justify-content:flex-end"><p class="btn sec">前往補資料</p></div>
+</div>
+</div>
+<aside>時間：約 2 分鐘。成功時顯示結果；失敗時說明原因並提供下一步。必要欄位清單由 Branch B 確認。接著進入 EX03。</aside>
+</section>
+<section id="i1" lang="zh-Hant">
+<div class="head"><p class="eyebrow">EX03｜120–155 分鐘｜35 分鐘</p><h2>EX03：設計訂單管理介面</h2></div>
+<table class="tbl">
+<tr class="th"><th style="width:22%">任務</th><th style="width:14%;text-align:right">時間</th><th>要求</th></tr>
+<tr><td>訂單列表</td><td style="text-align:right">10 分</td><td>查詢、辨識三種狀態、進入詳情</td></tr>
+<tr><td>訂單詳情</td><td style="text-align:right">12 分</td><td>品項、金額、付款、配送及操作入口</td></tr>
+<tr><td>出貨操作</td><td style="text-align:right">8 分</td><td>物流公司、物流單號、必要驗證及回饋</td></tr>
+<tr><td>自我檢查</td><td style="text-align:right">5 分</td><td>依需求與規則檢查正常及限制情境</td></tr>
+</table>
+<p class="lead">使用 Figma「06 Exercise 03」的後台框架與「08 UI Kit」元件。</p>
+<aside>計時 35 分鐘，依 10／12／8／5 分鐘提醒換段。巡堂重點：列表是否分欄顯示三種狀態？詳情是否顯示成交價？出貨表單是否要求物流公司與單號（O05）？</aside>
+</section>
+<section id="i1b" lang="zh-Hant">
+<div class="head"><p class="eyebrow">EX03 範本｜Figma「06 Exercise 03」</p><h2>EX03 範本：空白後台框架與通用元件</h2></div>
+<div class="g3 fill" style="align-items:start">
+<div class="col" style="gap:16px"><img class="shot" src="assets/figma/ex03-01-shell.png" alt="EX03-01 空白後台框架：Sidebar、Header、麵包屑與虛線工作區" style="width:100%;height:333px"><h3 class="ct">EX03-01、02 後台框架</h3><p class="cb">Sidebar、Header、麵包屑已放好，在虛線區設計列表與詳情。</p></div>
+<div class="col" style="gap:16px"><img class="shot" src="assets/figma/ex03-03-modal.png" alt="EX03-03 通用 Modal：標題、內容區、取消與確認按鈕" style="width:100%;height:333px"><h3 class="ct">EX03-03 通用 Modal</h3><p class="cb">自行決定出貨需要的欄位、驗證與回饋。</p></div>
+<div class="col" style="gap:16px"><img class="shot" src="assets/figma/ex03-04-selfcheck.png" alt="EX03-04 自我檢查表：規則與測試情境對照" style="width:100%;height:333px"><h3 class="ct">EX03-04 自我檢查表</h3><p class="cb">對照 O03、O04、O05、O08 與 T01–T03。</p></div>
+</div>
+<p class="small">通用 Data Table、Form Card 在同一頁下方的「Templates / 可複製」；元件在「08 UI Kit & Components」。</p>
+<aside>Figma 範本：https://www.figma.com/design/m6tWCnVxDhq1PnSHu6KK3M（06 Exercise 03）。學員版只提供空白框架與通用元件，不放完成的訂單列表、詳情或出貨表單。巡堂時提醒學員從 08 頁拖入 Button、Status Badge、Input、Select、Alert 等元件。</aside>
+</section>
+<section id="i2" lang="zh-Hant">
+<div class="head"><p class="eyebrow">EX03 必做</p><h2>EX03 必須表達的兩條限制</h2></div>
+<div class="g2">
+<div class="card amber"><p class="kicker">O04｜ORD-0002</p><h3 class="ct">未付款不得出貨</h3><p class="cb">畫面上要說明不能出貨的原因。</p></div>
+<div class="card amber"><p class="kicker">O08｜ORD-0003</p><h3 class="ct">已出貨不得直接取消</h3><p class="cb">畫面上要引導至退貨流程。</p></div>
+</div>
+<p class="lead">可以用畫面，也可以用註解表達限制。</p>
+<div class="g2">
+<p class="callout info">進階選做：取消確認、退款提醒、失敗狀態</p>
+<p class="callout info">不要求：完整 Prototype、高擬真視覺、RWD</p>
+</div>
+<aside>這兩條限制就是待會互相檢查的 T02、T03。時間不足時優先完成列表與詳情，出貨表單可以只畫主要欄位與錯誤提示。</aside>
+</section>
+<section id="j1" lang="zh-Hant">
+<div class="head"><p class="eyebrow">成果檢查｜155–165 分鐘｜10 分鐘</p><h2>兩兩互相檢查，或與老師討論</h2></div>
+<div class="g4 fill">
+<div class="card"><p class="num">1′</p><h3 class="ct">找夥伴</h3><p class="cb">兩人一組，打開對方的 Figma 畫面</p></div>
+<div class="card blue"><p class="num">5′</p><h3 class="ct">互相檢查</h3><p class="cb">用 T01–T03 三個情境，看畫面能不能完成</p></div>
+<div class="card"><p class="num">2′</p><h3 class="ct">記下問題</h3><p class="cb">哪裡有問題、在哪個畫面、可以怎麼改</p></div>
+<div class="card"><p class="num">2′</p><h3 class="ct">老師總結</h3><p class="cb">挑大家共同的問題說明</p></div>
+</div>
+<p class="small">問題直接寫在對方畫面旁的註解。想深入討論的，可以請老師一起看。</p>
+<aside>說明規則：檢查的人當作訂單管理員，只看畫面和註解，不先問設計者。找不到入口、看不出操作被拒絕的原因，都記下來。人數單數或想深入討論的組別，老師加入一起看。</aside>
+</section>
+<section id="j2" lang="zh-Hant">
+<div class="head"><p class="eyebrow">檢查情境</p><h2>用三個情境檢查設計</h2></div>
+<table class="tbl">
+<tr class="th"><th style="width:10%">測試</th><th style="width:30%">任務</th><th>預期結果</th></tr>
+<tr><td>T01</td><td>ORD-0001 正常出貨</td><td>找到訂單、填寫物流資料、更新出貨狀態</td></tr>
+<tr><td>T02</td><td>ORD-0002 要求出貨</td><td>阻止出貨，並說明原因是未付款</td></tr>
+<tr><td>T03</td><td>ORD-0003 要求取消</td><td>阻止直接取消，引導退貨流程</td></tr>
+</table>
+<aside>檢查時先只給「任務」欄，預期結果在檢查結束後再公布（可先遮住右欄）。T02、T03 是例外情境，用來檢查設計是否落實規則。</aside>
+</section>
+<section id="j3" lang="zh-Hant">
+<div class="head"><p class="eyebrow">評估重點</p><h2>建議評估權重</h2></div>
+<div class="col fill" style="justify-content:center">
+<div class="barrow"><p class="barlab">需求</p><div class="bar" style="width:560px"></div><p class="barval">20%</p></div>
+<div class="barrow"><p class="barlab">資料</p><div class="bar" style="width:560px"></div><p class="barval">20%</p></div>
+<div class="barrow"><p class="barlab">流程與規則</p><div class="bar hi" style="width:840px"></div><p class="barval">30%</p></div>
+<div class="barrow"><p class="barlab">操作效率</p><div class="bar" style="width:560px"></div><p class="barval">20%</p></div>
+<div class="barrow"><p class="barlab">介面品質</p><div class="bar" style="width:280px"></div><p class="barval">10%</p></div>
+</div>
+<p class="small">建議權重，不必正式計分。</p>
+<aside>講師總結時可對照檢核項：需求覆蓋、必要資料、歷史資訊不可任意改動、三類狀態區分、商業規則、阻止無效操作、正常與例外流程、快速查詢、清楚入口、欄位驗證、操作回饋、狀態更新、前台資訊一致。</aside>
+</section>
+<section id="k1" class="stmt" lang="zh-Hant" data-transition="fade">
+<p class="eyebrow">企業延伸｜165–180 分鐘｜需求變更 CR-001</p>
+<h1>已付款、未出貨的訂單，<br>取消與退款要經營運主管核准</h1>
+<p class="lead">這是延伸規則，不回溯修改前三份練習，也不需要新增 Figma 畫面。</p>
+<aside>時間：本段共 15 分鐘（3＋4＋5＋3）。先用 3 分鐘問：「為什麼企業會加這條規則？」讓學員說出風險，再看下一頁。</aside>
+</section>
+<section id="k2" lang="zh-Hant">
+<div class="head"><p class="eyebrow">風險與權限</p><h2>企業風險與角色權限</h2></div>
+<div class="g2">
+<div class="card"><p class="kicker">企業風險</p><p class="cb">取消已付款訂單會產生退款。若由同一人申請並執行，出錯時沒有第二個人確認。</p></div>
+<div class="card blue"><p class="kicker">新增需求</p><p class="cb">需要申請與審核兩個步驟，系統要依角色區分權限。</p></div>
+</div>
+<table class="tbl">
+<tr class="th"><th style="width:30%">角色</th><th>在 CR-001 中的權限</th></tr>
+<tr><td>訂單管理員</td><td>提出取消及退款申請</td></tr>
+<tr><td>營運主管</td><td>核准或退回申請</td></tr>
+</table>
+<aside>時間：約 4 分鐘討論角色權限差異。可問：訂單管理員能不能自己核准自己的申請？介面上要怎麼讓營運主管知道有待審核的申請？只討論，不要求畫面。</aside>
+</section>
+<section id="k3" lang="zh-Hant">
+<div class="head"><p class="eyebrow">審核流程</p><h2>CR-001 審核流程</h2></div>
+<div class="flow" style="justify-content:center">
+<p class="node soft">提出申請</p><svg class="arr" viewBox="0 0 56 28" aria-hidden="true"><path d="M0 9h34V0l22 14-22 14v-9H0z" fill="#94A3B8"/></svg>
+<p class="node q">待審核</p><svg class="arr" viewBox="0 0 56 28" aria-hidden="true"><path d="M0 9h34V0l22 14-22 14v-9H0z" fill="#94A3B8"/></svg>
+<p class="node ok">核准</p>
+<svg class="arr" viewBox="0 0 56 28" aria-hidden="true"><path d="M0 9h34V0l22 14-22 14v-9H0z" fill="#94A3B8"/></svg>
+<p class="node">執行取消及退款</p>
+</div>
+<p class="lab">若主管退回：不執行取消及退款。</p>
+<p class="callout info">核准後才執行取消及退款，退款成功才更新為「已退款」。審核狀態獨立於訂單、付款、出貨三個狀態。</p>
+<p class="callout">待討論：待審核期間，是否暫停出貨？（建議新增規則，尚待確認）</p>
+<aside>時間：約 5 分鐘。只有核准後才執行取消及退款。最後一題請學員討論：若不暫停出貨，審核期間可能已經寄出商品，與取消申請衝突。本課程不定案。</aside>
+</section>
+<section id="k4" lang="zh-Hant">
+<div class="head"><p class="eyebrow">操作紀錄</p><h2>操作紀錄的五個欄位</h2></div>
+<div class="g4" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr">
+<div class="card"><p class="kicker">人員</p><p class="cb">誰做的</p></div>
+<div class="card"><p class="kicker">時間</p><p class="cb">什麼時候</p></div>
+<div class="card"><p class="kicker">操作</p><p class="cb">做了什麼</p></div>
+<div class="card"><p class="kicker">原因</p><p class="cb">為什麼做</p></div>
+<div class="card"><p class="kicker">結果</p><p class="cb">成功或失敗</p></div>
+</div>
+<aside>時間：約 1.5 分鐘。可問：ORD-0001 被取消了，客人來問，客服要從哪裡知道是誰、為什麼取消？</aside>
+</section>
+<section id="k5" lang="zh-Hant">
+<div class="head"><p class="eyebrow">課程回顧</p><h2>課程回顧：六步驟與產出</h2></div>
+<table class="tbl">
+<tr class="th"><th style="width:34%">步驟</th><th>今天的產出</th></tr>
+<tr><td>01 服務分析</td><td>前後台需求對照表</td></tr>
+<tr><td>02 角色與任務</td><td>訂單管理員的任務清單</td></tr>
+<tr><td>03 資料分析</td><td>資料定義表：訂單、品項、付款、配送</td></tr>
+<tr><td>04 流程與規則</td><td>操作規則表、三種狀態</td></tr>
+<tr><td>05 資訊架構</td><td>訂單管理功能架構</td></tr>
+<tr><td>06 介面設計與驗證</td><td>訂單列表、詳情、出貨操作與檢查結果</td></tr>
+</table>
+<aside>時間：約 1 分鐘。請學員回頭看自己的 Figma，確認每一步都有產出。實務上這六個步驟會反覆進行。</aside>
+</section>
+<section id="k6" class="stmt" lang="zh-Hant">
+<p class="eyebrow">課程總結</p>
+<h1>視覺正確不等於系統正確</h1>
+<p class="lead">Q &amp; A</p>
+<aside>回到開場的問題：AI 可以生成介面，畫面背後的資料、流程與規則仍需要設計師定義。開放提問。</aside>
+</section>
+</div>
+<dialog id="sf-dialog" class="pop sf-pop"><img alt="前台畫面放大"></dialog>
+<dialog id="sku-dialog" class="pop" lang="zh-Hant">
+<p class="pop-eyebrow">名詞說明</p>
+<h2 class="pop-title">什麼是 SKU？</h2>
+<p class="pop-text"><b>SKU（Stock Keeping Unit，庫存單位）</b>：可以單獨計算庫存的最小商品單位。同一款商品的不同顏色、尺寸，庫存要分開計算，所以每個組合各是一個 SKU。消費者在前台選完顏色和尺寸，選到的就是一個 SKU。</p>
+<table class="pop-table">
+<tr><th></th><th>商品</th><th>SKU</th></tr>
+<tr><td>例子</td><td>Everyday T-shirt（P001）</td><td>白色 / M（TS-W-M）</td></tr>
+<tr><td>數量</td><td>1 個</td><td>4 個（2 色 × 2 尺寸）</td></tr>
+<tr><td>記錄</td><td>名稱、圖片、價格、上架狀態</td><td>顏色、尺寸、庫存</td></tr>
+</table>
+<form method="dialog"><button class="pop-close">關閉（Esc）</button></form>
+</dialog>
+<div id="notes"></div>
+<div id="hud"></div>
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...stage.querySelectorAll(':scope > section')];
+  const hud = document.getElementById('hud'), notes = document.getElementById('notes');
+  let idx = 0, step = 0;
+
+  const frags = s => [...s.querySelectorAll('.fragment')];
+  function fit() {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `scale(${k}) translate(-50%, -50%)`;
+  }
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    const f = frags(slides[idx]);
+    f.forEach((el, i) => el.classList.toggle('visible', i < step));
+    const a = slides[idx].querySelector('aside');
+    notes.textContent = a ? a.textContent.trim() : '（本頁無備註）';
+    hud.textContent = `${idx + 1} / ${slides.length}　N 備註　F 全螢幕`;
+    history.replaceState(null, '', `#slide-${idx + 1}`);
+  }
+  function go(i, atEnd = false) {
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    step = atEnd ? frags(slides[idx]).length : 0;
+    render();
+  }
+  function next() {
+    if (step < frags(slides[idx]).length) { step++; render(); }
+    else if (idx < slides.length - 1) go(idx + 1);
+  }
+  function prev() {
+    if (step > 0) { step--; render(); }
+    else if (idx > 0) go(idx - 1, true);
+  }
+  document.querySelectorAll('[data-dialog]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    document.getElementById(b.dataset.dialog)?.showModal();
+  }));
+  document.querySelectorAll('.card.sf .shot').forEach(i => i.addEventListener('click', e => { e.stopPropagation(); const d = document.getElementById('sf-dialog'); d.querySelector('img').src = i.src; d.showModal(); }));
+document.getElementById('sf-dialog').addEventListener('click', e => e.currentTarget.close());
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+  addEventListener('keydown', e => {
+    if (document.querySelector('dialog[open]')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter': next(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': prev(); break;
+      case 'Home': go(0); break;
+      case 'End': go(slides.length - 1); break;
+      case 'n': case 'N': document.body.classList.toggle('show-notes'); break;
+      case 'f': case 'F':
+        document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+  stage.addEventListener('click', e => (e.clientX > innerWidth / 3 ? next() : prev()));
+  addEventListener('resize', fit);
+  const m = location.hash.match(/slide-(\d+)/);
+  fit(); go(m ? +m[1] - 1 : 0);
+})();
+</script>
+</body>
+</html>
