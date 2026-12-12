@@ -56,6 +56,7 @@ tr.th{background:#E2E8F0;}
 .qrbox .qr{width:280px;height:280px;display:block;}
 .qrbox span{font-size:28px;font-weight:700;}
 .qrbox small{font-size:22px;color:var(--muted);}
+.sheetlink{display:flex;align-items:center;gap:24px;background:var(--card);border:2px solid #E2E8F0;border-radius:16px;padding:16px 24px 16px 16px;text-decoration:none;color:var(--muted);font-size:24px;line-height:1.5}.sheetlink .qr{width:132px;height:132px;flex:none}.sheetlink b{display:block;color:var(--ink);font-size:28px}
 .cover{background:var(--navy);justify-content:center;gap:32px;}
 .cover .eyebrow{color:#93C5FD;}
 .cover-t{font-size:120px;line-height:1.15;color:#F8FAFC;}
@@ -88,6 +89,7 @@ tr.th{background:#E2E8F0;}
 .fragment{opacity:0;transition:opacity .4s ease;}
 .fragment.visible{opacity:1;}
 
+.sfhero{gap:20px}.sfhero .shot{width:100%;flex:1;min-height:0;object-fit:cover;object-position:top;cursor:zoom-in}
 .card.sf{padding:16px 20px;gap:4px}.card.sf .cb{font-size:26px}.card.sf .shot{width:100%;height:170px;object-fit:cover;object-position:top;margin-bottom:8px}
 .shot{border:1px solid #E2E8F0;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.10);background:#FFFFFF;object-fit:contain;display:block;box-sizing:border-box}
 .sku-btn{font:600 24px/1.4 'Noto Sans TC',sans-serif;color:#1E40AF;background:#EFF6FF;border:2px solid #93C5FD;border-radius:999px;padding:8px 24px;cursor:pointer;align-self:flex-start;flex:none}
@@ -189,7 +191,11 @@ body.show-notes #notes{display:block}
 <section id="d2" lang="zh-Hant">
 <div class="head"><p class="eyebrow">開場｜課程案例</p><h2>DAILY WEAR 是一家自營網站的服飾品牌</h2></div>
 <div class="row fill">
-<div class="card blue" style="flex:3"><p class="kicker">營運模式</p>
+<div class="col sfhero" style="flex:3;min-width:0">
+<img class="shot" src="assets/figma/sf-01.png" alt="DAILY WEAR 前台商品列表（Figma SF-01）">
+<a class="btn" href="https://www.figma.com/design/m6tWCnVxDhq1PnSHu6KK3M/?node-id=45-46" target="_blank" rel="noopener" style="text-decoration:none;align-self:flex-start">開啟 Figma 前台畫面</a>
+</div>
+<div class="card blue" style="flex:2"><p class="kicker">營運模式</p>
 <p class="cb">B2C 自營網站</p><p class="cb">單一倉庫</p><p class="cb">每個 SKU 獨立管理庫存</p><p class="cb">信用卡付款、宅配出貨</p></div>
 <div class="card" style="flex:2"><p class="kicker">課後延伸思考</p>
 <p class="cb">有多個倉庫時，庫存要怎麼管理？</p><p class="cb">支援多種幣別時，價格與金額要怎麼記錄？</p><p class="cb">在第三方平台販售時，訂單要怎麼整合？</p><p class="cb">有複雜促銷時，成交價格要怎麼計算？</p></div>
@@ -362,18 +368,18 @@ body.show-notes #notes{display:block}
 <div class="card blue"><p class="kicker">產出</p>
 <p class="cb">一、前後台需求對照表</p>
 <p class="cb">二、資料定義表</p>
-<p class="cb">位置：Figma「04 Exercise 01」</p></div>
+<p class="cb">位置：Google 試算表（Figma「04 Exercise 01」為備案）</p></div>
 </div>
 <p class="lead">訂單規則在 Figma「01 Business Requirements」。</p>
 <aside>計時 20 分鐘。巡堂時觀察：是否把訂單、品項、付款、配送分開？是否注意到成交價格要保留購買當時的價格（O03）？時間到前 3 分鐘提醒。</aside>
 </section>
 <section id="e2" lang="zh-Hant">
-<div class="head"><p class="eyebrow">EX01 範本｜Figma「04 Exercise 01」</p><h2>EX01 範本：參考第一列，完成其餘欄位</h2></div>
+<div class="head"><p class="eyebrow">EX01 範本｜Google 試算表（備案：Figma「04 Exercise 01」）</p><h2>EX01 範本：參考第一列，完成其餘欄位</h2></div>
 <div class="row fill" style="gap:48px">
 <img class="shot" src="assets/figma/ex01-requirements.png" alt="EX01 範本：任務說明、訂單規則索引、前後台需求對照表與資料定義表" style="height:640px;width:802px;flex:none">
 <div class="col fill">
-<div class="card"><h3 class="ct">兩張表</h3><p class="cb">前後台需求對照表、資料定義表</p></div>
 <div class="card"><h3 class="ct">怎麼填</h3><p class="cb">白底列是示例，黃底格要填寫。需要更多列時，複製最後一列。</p></div>
+<a class="sheetlink" href="https://docs.google.com/spreadsheets/d/1GZsAZlAzdO2IWatviG-4mGMMVphbAkwfn4NeXESNEP4/copy" target="_blank" rel="noopener"><svg class="qr" role="img" aria-label="練習表格 QR Code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 43 43" shape-rendering="crispEdges"><path fill="#FFFFFF" d="M0 0h43v43H0z"/><path stroke="#0F172A" d="M1 1.5h7m2 0h3m6 0h1m1 0h1m2 0h1m4 0h3m1 0h1m1 0h7M1 2.5h1m5 0h1m6 0h1m1 0h1m2 0h1m3 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m9 0h1m2 0h2m1 0h4m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h1m1 0h5m1 0h1m7 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m2 0h3m1 0h3m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h3m1 0h5m5 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h1m1 0h1m1 0h3m2 0h6m1 0h2m2 0h1m1 0h1M1 9.5h1m1 0h5m3 0h2m3 0h3m1 0h1m3 0h5m1 0h1m4 0h5M2 10.5h1m2 0h2m1 0h4m1 0h2m1 0h2m2 0h1m3 0h1m4 0h1m1 0h5m1 0h1m1 0h1M3 11.5h1m3 0h2m2 0h2m1 0h6m1 0h3m1 0h4m1 0h2m1 0h2m1 0h1M1 12.5h3m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m4 0h1m1 0h1m2 0h2m1 0h4M1 13.5h1m5 0h1m1 0h2m2 0h1m2 0h1m3 0h1m1 0h3m2 0h1m2 0h3m5 0h2M2 14.5h1m2 0h1m4 0h1m1 0h2m1 0h1m3 0h1m1 0h1m3 0h1m1 0h5m2 0h5m2 0h1M1 15.5h2m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m3 0h1m2 0h1m2 0h1m6 0h2m1 0h1m1 0h1M2 16.5h2m8 0h1m1 0h1m2 0h1m2 0h3m2 0h1m3 0h1m5 0h1m1 0h2M2 17.5h2m1 0h3m1 0h1m2 0h1m2 0h2m3 0h2m3 0h1m1 0h1m4 0h1m1 0h1m1 0h1m2 0h2M1 18.5h2m5 0h2m1 0h2m5 0h1m2 0h4m1 0h1m2 0h1m1 0h1m1 0h1m1 0h4m1 0h2M1 19.5h2m2 0h1m1 0h1m1 0h1m2 0h2m4 0h1m2 0h2m3 0h3m2 0h1m1 0h3m1 0h1M2 20.5h4m2 0h3m1 0h3m3 0h2m1 0h4m1 0h1m1 0h1m4 0h2m2 0h2m1 0h2M1 21.5h2m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m6 0h1m4 0h3m1 0h3m4 0h3M1 22.5h5m2 0h2m3 0h1m2 0h1m2 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h6m2 0h2M1 23.5h1m3 0h1m1 0h2m2 0h1m6 0h2m3 0h1m2 0h5m2 0h1m1 0h2M4 24.5h3m2 0h2m1 0h2m7 0h2m2 0h1m1 0h1m1 0h1m3 0h1m2 0h1m3 0h1M1 25.5h1m1 0h1m1 0h1m1 0h3m1 0h3m4 0h1m4 0h1m1 0h3m2 0h1m3 0h1m2 0h5M2 26.5h5m4 0h2m5 0h1m1 0h3m1 0h1m1 0h1m3 0h3m2 0h4m1 0h1M2 27.5h1m4 0h2m3 0h2m1 0h1m1 0h1m1 0h1m1 0h2m3 0h1m1 0h3m2 0h1m1 0h3M2 28.5h4m5 0h3m3 0h1m2 0h5m7 0h2m1 0h1m2 0h1m1 0h2M3 29.5h1m3 0h1m1 0h1m3 0h5m2 0h2m1 0h1m1 0h6m1 0h2m2 0h1m1 0h2m1 0h1M1 30.5h2m1 0h3m2 0h1m1 0h1m1 0h1m2 0h2m4 0h2m3 0h2m1 0h4m1 0h3m2 0h2M1 31.5h1m1 0h3m1 0h3m5 0h5m1 0h5m2 0h2m4 0h2m1 0h2M1 32.5h1m1 0h4m2 0h4m1 0h2m6 0h1m1 0h1m2 0h2m5 0h5m2 0h1M1 33.5h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m5 0h3m1 0h4m3 0h5m1 0h1M9 34.5h1m2 0h2m2 0h2m1 0h3m2 0h1m4 0h2m2 0h1m3 0h2m2 0h1M1 35.5h7m3 0h1m1 0h2m1 0h2m1 0h1m3 0h1m4 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1M1 36.5h1m5 0h1m1 0h1m1 0h2m2 0h1m4 0h2m2 0h2m1 0h1m1 0h5m3 0h2m1 0h1M1 37.5h1m1 0h3m1 0h1m1 0h1m4 0h3m2 0h2m1 0h4m2 0h1m4 0h5m1 0h2M1 38.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m2 0h3m3 0h2m3 0h1m2 0h1m1 0h1m1 0h1M1 39.5h1m1 0h3m1 0h1m1 0h3m1 0h4m9 0h3m1 0h3m1 0h4M1 40.5h1m5 0h1m2 0h1m1 0h1m1 0h1m3 0h1m1 0h1m1 0h4m1 0h3m3 0h1m3 0h1m2 0h1M1 41.5h7m1 0h1m3 0h1m1 0h3m2 0h1m2 0h1m1 0h6m1 0h1m3 0h2m1 0h1"/></svg><span><b>Google 試算表</b>掃描或點擊，建立自己的副本<br>兩張表：前後台需求對照表、資料定義表</span></a>
 <p class="callout">檢核：有沒有區分訂單、品項、付款、配送？有沒有保留歷史成交資訊？</p>
 </div>
 </div>
@@ -470,7 +476,7 @@ body.show-notes #notes{display:block}
 <div class="head"><p class="eyebrow">EX02｜80–100 分鐘｜20 分鐘</p><h2>EX02：定義訂單流程與資訊架構</h2></div>
 <div class="g2 fill">
 <div class="card"><p class="kicker">輸入</p><p class="cb">EX01 成果</p><p class="cb">訂單規則 O01–O09</p></div>
-<div class="card blue"><p class="kicker">產出</p><p class="cb">一、操作規則表</p><p class="cb">二、訂單流程圖與狀態表</p><p class="cb">三、功能及資訊架構</p><p class="cb">位置：Figma「05 Exercise 02」</p></div>
+<div class="card blue"><p class="kicker">產出</p><p class="cb">一、操作規則表</p><p class="cb">二、訂單流程圖與狀態表</p><p class="cb">三、功能及資訊架構</p><p class="cb">位置：表格填在 Google 試算表，流程圖與架構畫在 Figma「05 Exercise 02」</p></div>
 </div>
 <aside>計時 20 分鐘。巡堂重點：三種取消情境的條件是否不同？是否用到三個狀態維度？功能架構是否從任務推導，沒有照抄商品管理？不提供完整標準 Sitemap。</aside>
 </section>
@@ -484,6 +490,7 @@ body.show-notes #notes{display:block}
 <div class="col fill">
 <div class="ann"><p class="dot">1</p><p class="annt">操作規則表<br><span style="color:#475569">「確認出貨」是示例，完成三種取消情境</span></p></div>
 <div class="ann"><p class="dot">2</p><p class="annt">訂單流程<br><span style="color:#475569">從「是否已付款？」接著畫，分成是、否兩條路徑</span></p></div>
+<a class="sheetlink" href="https://docs.google.com/spreadsheets/d/1GZsAZlAzdO2IWatviG-4mGMMVphbAkwfn4NeXESNEP4/copy" target="_blank" rel="noopener"><svg class="qr" role="img" aria-label="練習表格 QR Code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 43 43" shape-rendering="crispEdges"><path fill="#FFFFFF" d="M0 0h43v43H0z"/><path stroke="#0F172A" d="M1 1.5h7m2 0h3m6 0h1m1 0h1m2 0h1m4 0h3m1 0h1m1 0h7M1 2.5h1m5 0h1m6 0h1m1 0h1m2 0h1m3 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m9 0h1m2 0h2m1 0h4m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h1m1 0h5m1 0h1m7 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m2 0h3m1 0h3m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h3m1 0h5m5 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h1m1 0h1m1 0h3m2 0h6m1 0h2m2 0h1m1 0h1M1 9.5h1m1 0h5m3 0h2m3 0h3m1 0h1m3 0h5m1 0h1m4 0h5M2 10.5h1m2 0h2m1 0h4m1 0h2m1 0h2m2 0h1m3 0h1m4 0h1m1 0h5m1 0h1m1 0h1M3 11.5h1m3 0h2m2 0h2m1 0h6m1 0h3m1 0h4m1 0h2m1 0h2m1 0h1M1 12.5h3m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m4 0h1m1 0h1m2 0h2m1 0h4M1 13.5h1m5 0h1m1 0h2m2 0h1m2 0h1m3 0h1m1 0h3m2 0h1m2 0h3m5 0h2M2 14.5h1m2 0h1m4 0h1m1 0h2m1 0h1m3 0h1m1 0h1m3 0h1m1 0h5m2 0h5m2 0h1M1 15.5h2m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m3 0h1m2 0h1m2 0h1m6 0h2m1 0h1m1 0h1M2 16.5h2m8 0h1m1 0h1m2 0h1m2 0h3m2 0h1m3 0h1m5 0h1m1 0h2M2 17.5h2m1 0h3m1 0h1m2 0h1m2 0h2m3 0h2m3 0h1m1 0h1m4 0h1m1 0h1m1 0h1m2 0h2M1 18.5h2m5 0h2m1 0h2m5 0h1m2 0h4m1 0h1m2 0h1m1 0h1m1 0h1m1 0h4m1 0h2M1 19.5h2m2 0h1m1 0h1m1 0h1m2 0h2m4 0h1m2 0h2m3 0h3m2 0h1m1 0h3m1 0h1M2 20.5h4m2 0h3m1 0h3m3 0h2m1 0h4m1 0h1m1 0h1m4 0h2m2 0h2m1 0h2M1 21.5h2m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m6 0h1m4 0h3m1 0h3m4 0h3M1 22.5h5m2 0h2m3 0h1m2 0h1m2 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h6m2 0h2M1 23.5h1m3 0h1m1 0h2m2 0h1m6 0h2m3 0h1m2 0h5m2 0h1m1 0h2M4 24.5h3m2 0h2m1 0h2m7 0h2m2 0h1m1 0h1m1 0h1m3 0h1m2 0h1m3 0h1M1 25.5h1m1 0h1m1 0h1m1 0h3m1 0h3m4 0h1m4 0h1m1 0h3m2 0h1m3 0h1m2 0h5M2 26.5h5m4 0h2m5 0h1m1 0h3m1 0h1m1 0h1m3 0h3m2 0h4m1 0h1M2 27.5h1m4 0h2m3 0h2m1 0h1m1 0h1m1 0h1m1 0h2m3 0h1m1 0h3m2 0h1m1 0h3M2 28.5h4m5 0h3m3 0h1m2 0h5m7 0h2m1 0h1m2 0h1m1 0h2M3 29.5h1m3 0h1m1 0h1m3 0h5m2 0h2m1 0h1m1 0h6m1 0h2m2 0h1m1 0h2m1 0h1M1 30.5h2m1 0h3m2 0h1m1 0h1m1 0h1m2 0h2m4 0h2m3 0h2m1 0h4m1 0h3m2 0h2M1 31.5h1m1 0h3m1 0h3m5 0h5m1 0h5m2 0h2m4 0h2m1 0h2M1 32.5h1m1 0h4m2 0h4m1 0h2m6 0h1m1 0h1m2 0h2m5 0h5m2 0h1M1 33.5h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m5 0h3m1 0h4m3 0h5m1 0h1M9 34.5h1m2 0h2m2 0h2m1 0h3m2 0h1m4 0h2m2 0h1m3 0h2m2 0h1M1 35.5h7m3 0h1m1 0h2m1 0h2m1 0h1m3 0h1m4 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1M1 36.5h1m5 0h1m1 0h1m1 0h2m2 0h1m4 0h2m2 0h2m1 0h1m1 0h5m3 0h2m1 0h1M1 37.5h1m1 0h3m1 0h1m1 0h1m4 0h3m2 0h2m1 0h4m2 0h1m4 0h5m1 0h2M1 38.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m2 0h3m3 0h2m3 0h1m2 0h1m1 0h1m1 0h1M1 39.5h1m1 0h3m1 0h1m1 0h3m1 0h4m9 0h3m1 0h3m1 0h4M1 40.5h1m5 0h1m2 0h1m1 0h1m1 0h1m3 0h1m1 0h1m1 0h4m1 0h3m3 0h1m3 0h1m2 0h1M1 41.5h7m1 0h1m3 0h1m1 0h3m2 0h1m2 0h1m1 0h6m1 0h1m3 0h2m1 0h1"/></svg><span><b>Google 試算表</b>掃描或點擊，建立自己的副本<br>分頁：EX02-1 操作規則表、EX02-2 狀態表</span></a>
 <p class="small">狀態表、功能與資訊架構在 Figma 同一頁下方。流程元件在「08 UI Kit & Components」。</p>
 </div>
 </div>
@@ -601,7 +608,7 @@ body.show-notes #notes{display:block}
 <div class="card"><p class="num">2′</p><h3 class="ct">記下問題</h3><p class="cb">哪裡有問題、在哪個畫面、可以怎麼改</p></div>
 <div class="card"><p class="num">2′</p><h3 class="ct">老師總結</h3><p class="cb">挑大家共同的問題說明</p></div>
 </div>
-<p class="small">問題直接寫在對方畫面旁的註解。想深入討論的，可以請老師一起看。</p>
+<div class="row" style="align-items:center;gap:40px"><a class="sheetlink" href="https://docs.google.com/spreadsheets/d/1GZsAZlAzdO2IWatviG-4mGMMVphbAkwfn4NeXESNEP4/copy" target="_blank" rel="noopener"><svg class="qr" role="img" aria-label="練習表格 QR Code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 43 43" shape-rendering="crispEdges"><path fill="#FFFFFF" d="M0 0h43v43H0z"/><path stroke="#0F172A" d="M1 1.5h7m2 0h3m6 0h1m1 0h1m2 0h1m4 0h3m1 0h1m1 0h7M1 2.5h1m5 0h1m6 0h1m1 0h1m2 0h1m3 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m9 0h1m2 0h2m1 0h4m1 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h1m2 0h3m2 0h1m1 0h5m1 0h1m7 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m2 0h3m1 0h3m1 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h3m1 0h5m5 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h1m1 0h1m1 0h1m1 0h3m2 0h6m1 0h2m2 0h1m1 0h1M1 9.5h1m1 0h5m3 0h2m3 0h3m1 0h1m3 0h5m1 0h1m4 0h5M2 10.5h1m2 0h2m1 0h4m1 0h2m1 0h2m2 0h1m3 0h1m4 0h1m1 0h5m1 0h1m1 0h1M3 11.5h1m3 0h2m2 0h2m1 0h6m1 0h3m1 0h4m1 0h2m1 0h2m1 0h1M1 12.5h3m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m4 0h1m1 0h1m2 0h2m1 0h4M1 13.5h1m5 0h1m1 0h2m2 0h1m2 0h1m3 0h1m1 0h3m2 0h1m2 0h3m5 0h2M2 14.5h1m2 0h1m4 0h1m1 0h2m1 0h1m3 0h1m1 0h1m3 0h1m1 0h5m2 0h5m2 0h1M1 15.5h2m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m3 0h1m2 0h1m2 0h1m6 0h2m1 0h1m1 0h1M2 16.5h2m8 0h1m1 0h1m2 0h1m2 0h3m2 0h1m3 0h1m5 0h1m1 0h2M2 17.5h2m1 0h3m1 0h1m2 0h1m2 0h2m3 0h2m3 0h1m1 0h1m4 0h1m1 0h1m1 0h1m2 0h2M1 18.5h2m5 0h2m1 0h2m5 0h1m2 0h4m1 0h1m2 0h1m1 0h1m1 0h1m1 0h4m1 0h2M1 19.5h2m2 0h1m1 0h1m1 0h1m2 0h2m4 0h1m2 0h2m3 0h3m2 0h1m1 0h3m1 0h1M2 20.5h4m2 0h3m1 0h3m3 0h2m1 0h4m1 0h1m1 0h1m4 0h2m2 0h2m1 0h2M1 21.5h2m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m6 0h1m4 0h3m1 0h3m4 0h3M1 22.5h5m2 0h2m3 0h1m2 0h1m2 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h6m2 0h2M1 23.5h1m3 0h1m1 0h2m2 0h1m6 0h2m3 0h1m2 0h5m2 0h1m1 0h2M4 24.5h3m2 0h2m1 0h2m7 0h2m2 0h1m1 0h1m1 0h1m3 0h1m2 0h1m3 0h1M1 25.5h1m1 0h1m1 0h1m1 0h3m1 0h3m4 0h1m4 0h1m1 0h3m2 0h1m3 0h1m2 0h5M2 26.5h5m4 0h2m5 0h1m1 0h3m1 0h1m1 0h1m3 0h3m2 0h4m1 0h1M2 27.5h1m4 0h2m3 0h2m1 0h1m1 0h1m1 0h1m1 0h2m3 0h1m1 0h3m2 0h1m1 0h3M2 28.5h4m5 0h3m3 0h1m2 0h5m7 0h2m1 0h1m2 0h1m1 0h2M3 29.5h1m3 0h1m1 0h1m3 0h5m2 0h2m1 0h1m1 0h6m1 0h2m2 0h1m1 0h2m1 0h1M1 30.5h2m1 0h3m2 0h1m1 0h1m1 0h1m2 0h2m4 0h2m3 0h2m1 0h4m1 0h3m2 0h2M1 31.5h1m1 0h3m1 0h3m5 0h5m1 0h5m2 0h2m4 0h2m1 0h2M1 32.5h1m1 0h4m2 0h4m1 0h2m6 0h1m1 0h1m2 0h2m5 0h5m2 0h1M1 33.5h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m5 0h3m1 0h4m3 0h5m1 0h1M9 34.5h1m2 0h2m2 0h2m1 0h3m2 0h1m4 0h2m2 0h1m3 0h2m2 0h1M1 35.5h7m3 0h1m1 0h2m1 0h2m1 0h1m3 0h1m4 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1M1 36.5h1m5 0h1m1 0h1m1 0h2m2 0h1m4 0h2m2 0h2m1 0h1m1 0h5m3 0h2m1 0h1M1 37.5h1m1 0h3m1 0h1m1 0h1m4 0h3m2 0h2m1 0h4m2 0h1m4 0h5m1 0h2M1 38.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m2 0h3m3 0h2m3 0h1m2 0h1m1 0h1m1 0h1M1 39.5h1m1 0h3m1 0h1m1 0h3m1 0h4m9 0h3m1 0h3m1 0h4M1 40.5h1m5 0h1m2 0h1m1 0h1m1 0h1m3 0h1m1 0h1m1 0h4m1 0h3m3 0h1m3 0h1m2 0h1M1 41.5h7m1 0h1m3 0h1m1 0h3m2 0h1m2 0h1m1 0h6m1 0h1m3 0h2m1 0h1"/></svg><span><b>Google 試算表</b>掃描或點擊，建立自己的副本<br>分頁：成果檢查 T01–T03</span></a><p class="small">問題記在試算表，或直接寫在對方畫面旁的註解。想深入討論的，可以請老師一起看。</p></div>
 <aside>說明規則：檢查的人當作訂單管理員，只看畫面和註解，不先問設計者。找不到入口、看不出操作被拒絕的原因，都記下來。人數單數或想深入討論的組別，老師加入一起看。</aside>
 </section>
 <section id="j2" lang="zh-Hant">
@@ -756,7 +763,7 @@ body.show-notes #notes{display:block}
     e.stopPropagation();
     document.getElementById(b.dataset.dialog)?.showModal();
   }));
-  document.querySelectorAll('.card.sf .shot').forEach(i => i.addEventListener('click', e => { e.stopPropagation(); const d = document.getElementById('sf-dialog'); d.querySelector('img').src = i.src; d.showModal(); }));
+  document.querySelectorAll('.card.sf .shot, .sfhero .shot').forEach(i => i.addEventListener('click', e => { e.stopPropagation(); const d = document.getElementById('sf-dialog'); d.querySelector('img').src = i.src; d.showModal(); }));
 document.getElementById('sf-dialog').addEventListener('click', e => e.currentTarget.close());
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
   addEventListener('keydown', e => {
